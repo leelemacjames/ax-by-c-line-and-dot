@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The General Form ax + by = c | Line Explorer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #1a1a2e;
+            --bg-panel: #16213e;
+            --accent-gold: #e6b31e;
+            --accent-cyan: #00d9ff;
+            --accent-magenta: #ff4081;
+            --text-main: #e8e8e8;
+            --text-muted: #8892a0;
+            --grid-line: rgba(255,255,255,0.08);
+            --axis-color: rgba(255,255,255,0.4);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Crimson Pro', Georgia, serif;
+            background: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--grid-line);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            color: var(--accent-gold);
+            letter-spacing: 0.02em;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+        
+        .main-layout {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 2rem;
+        }
+        
+        @media (max-width: 1000px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .controls-panel {
+            background: var(--bg-panel);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .section-title {
+            font-size: 1.2rem;
+            color: var(--accent-cyan);
+            margin-bottom: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .section-title::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 1.2em;
+            background: var(--accent-cyan);
+            border-radius: 2px;
+        }
+        
+        .slider-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 0.5rem;
+        }
+        
+        .slider-label span:first-child {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            color: var(--text-main);
+        }
+        
+        .slider-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            color: var(--accent-gold);
+            font-weight: 500;
+            min-width: 60px;
+            text-align: right;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255,255,255,0.1);
+            appearance: none;
+            outline: none;
+            cursor: pointer;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent-gold);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(230,179,30,0.4);
+            transition: transform 0.15s ease;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        
+        .slider-a::-webkit-slider-thumb { background: #ff6b6b; }
+        .slider-b::-webkit-slider-thumb { background: #4ecdc4; }
+        .slider-c::-webkit-slider-thumb { background: #a78bfa; }
+        .slider-p::-webkit-slider-thumb { background: var(--accent-magenta); }
+        .slider-q::-webkit-slider-thumb { background: var(--accent-magenta); }
+        .slider-m::-webkit-slider-thumb { background: var(--accent-cyan); }
+        
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            margin: 1.5rem 0;
+        }
+        
+        .mode-toggle {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .mode-btn {
+            flex: 1;
+            padding: 0.75rem 0.5rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-family: 'Crimson Pro', serif;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .mode-btn:hover {
+            background: rgba(255,255,255,0.08);
+        }
+        
+        .mode-btn.active {
+            background: rgba(0,217,255,0.15);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+        
+        .equations-box {
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+        
+        .equation-line {
+            margin: 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .eq-label {
+            color: var(--text-muted);
+            min-width: 100px;
+        }
+        
+        .eq-value {
+            color: var(--accent-gold);
+        }
+        
+        .eq-derived {
+            color: var(--accent-cyan);
+        }
+        
+        .graph-container {
+            background: var(--bg-panel);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        
+        .graph-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 8px;
+            background: #0d1117;
+        }
+        
+        .explanation-panel {
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-top: 1.5rem;
+            border-left: 3px solid var(--accent-gold);
+        }
+        
+        .explanation-panel h3 {
+            color: var(--accent-gold);
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .explanation-panel p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .math-highlight {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(230,179,30,0.15);
+            padding: 0.1em 0.4em;
+            border-radius: 4px;
+            color: var(--accent-gold);
+        }
+        
+        .step-indicator {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+        
+        .step-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .step-dot.active {
+            background: var(--accent-cyan);
+            box-shadow: 0 0 10px var(--accent-cyan);
+        }
+        
+        .step-nav {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        
+        .step-btn {
+            padding: 0.5rem 1.5rem;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 6px;
+            color: var(--text-main);
+            font-family: 'Crimson Pro', serif;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .step-btn:hover:not(:disabled) {
+            background: rgba(0,217,255,0.15);
+            border-color: var(--accent-cyan);
+        }
+        
+        .step-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        .point-marker {
+            color: var(--accent-magenta);
+        }
+        
+        .simult-eqs {
+            background: rgba(167,139,250,0.1);
+            border: 1px solid rgba(167,139,250,0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .simult-title {
+            color: #a78bfa;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+        
+        .constraint-eq {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            margin: 0.4rem 0;
+            padding: 0.3rem 0.5rem;
+            border-radius: 4px;
+        }
+        
+        .constraint-gradient {
+            background: rgba(0,217,255,0.1);
+            color: var(--accent-cyan);
+        }
+        
+        .constraint-point {
+            background: rgba(255,64,129,0.1);
+            color: var(--accent-magenta);
+        }
+        
+        .solution-box {
+            background: rgba(230,179,30,0.1);
+            border: 1px solid rgba(230,179,30,0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .solution-title {
+            color: var(--accent-gold);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>The General Form: ax + by = c</h1>
+            <p class="subtitle">Understanding straight lines through simultaneous equations</p>
+        </header>
+        
+        <div class="main-layout">
+            <div class="controls-panel">
+                <div class="section-title">Mode</div>
+                <div class="mode-toggle">
+                    <button class="mode-btn active" id="mode-explore" onclick="setMode('explore')">Explore a,b,c</button>
+                    <button class="mode-btn" id="mode-construct" onclick="setMode('construct')">Find Line</button>
+                </div>
+                
+                <!-- Explore Mode Controls -->
+                <div id="explore-controls">
+                    <div class="section-title">Coefficients</div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span style="color:#ff6b6b">a =</span>
+                            <span class="slider-value" id="val-a">2</span>
+                        </div>
+                        <input type="range" class="slider-a" id="slider-a" min="-5" max="5" step="0.5" value="2">
+                    </div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span style="color:#4ecdc4">b =</span>
+                            <span class="slider-value" id="val-b">1</span>
+                        </div>
+                        <input type="range" class="slider-b" id="slider-b" min="-5" max="5" step="0.5" value="1">
+                    </div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span style="color:#a78bfa">c =</span>
+                            <span class="slider-value" id="val-c">4</span>
+                        </div>
+                        <input type="range" class="slider-c" id="slider-c" min="-10" max="10" step="0.5" value="4">
+                    </div>
+                </div>
+                
+                <!-- Construct Mode Controls -->
+                <div id="construct-controls" style="display:none">
+                    <div class="section-title">Given Point (p, q)</div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span style="color:var(--accent-magenta)">p =</span>
+                            <span class="slider-value" id="val-p">2</span>
+                        </div>
+                        <input type="range" class="slider-p" id="slider-p" min="-5" max="5" step="0.5" value="2">
+                    </div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span style="color:var(--accent-magenta)">q =</span>
+                            <span class="slider-value" id="val-q">3</span>
+                        </div>
+                        <input type="range" class="slider-q" id="slider-q" min="-5" max="5" step="0.5" value="3">
+                    </div>
+                    
+                    <div class="divider"></div>
+                    
+                    <div class="section-title">Given Gradient</div>
+                    
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span style="color:var(--accent-cyan)">m =</span>
+                            <span class="slider-value" id="val-m">-2</span>
+                        </div>
+                        <input type="range" class="slider-m" id="slider-m" min="-5" max="5" step="0.5" value="-2">
+                    </div>
+                </div>
+                
+                <div class="divider"></div>
+                
+                <!-- Derived Values (Explore Mode) -->
+                <div id="derived-explore">
+                    <div class="section-title">Derived Quantities</div>
+                    <div class="equations-box">
+                        <div class="equation-line">
+                            <span class="eq-label">Gradient:</span>
+                            <span class="eq-derived" id="derived-m">m = -a/b = -2</span>
+                        </div>
+                        <div class="equation-line">
+                            <span class="eq-label">y-intercept:</span>
+                            <span class="eq-derived" id="derived-y0">y₀ = c/b = 4</span>
+                        </div>
+                        <div class="equation-line">
+                            <span class="eq-label">x-intercept:</span>
+                            <span class="eq-derived" id="derived-x0">x₀ = c/a = 2</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Simultaneous Equations (Construct Mode) -->
+                <div id="simult-section" style="display:none">
+                    <div class="section-title">The Two Constraints</div>
+                    <div class="simult-eqs">
+                        <div class="simult-title">Simultaneous Equations:</div>
+                        <div class="constraint-eq constraint-gradient" id="eq-gradient">
+                            ① a = -b·m → a = -b·(-2) = 2b
+                        </div>
+                        <div class="constraint-eq constraint-point" id="eq-point">
+                            ② ap + bq = c → 2a + 3b = c
+                        </div>
+                    </div>
+                    
+                    <div class="solution-box">
+                        <div class="solution-title">Solution (choosing b = 1):</div>
+                        <div class="equations-box" style="margin-top:0.5rem">
+                            <div class="equation-line">
+                                <span class="eq-label">a =</span>
+                                <span class="eq-value" id="sol-a">2</span>
+                            </div>
+                            <div class="equation-line">
+                                <span class="eq-label">b =</span>
+                                <span class="eq-value" id="sol-b">1</span>
+                            </div>
+                            <div class="equation-line">
+                                <span class="eq-label">c =</span>
+                                <span class="eq-value" id="sol-c">7</span>
+                            </div>
+                        </div>
+                        <p style="margin-top:0.75rem; color:var(--text-muted); font-size:0.9rem">
+                            Line equation: <span class="math-highlight" id="final-eq">2x + y = 7</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="graph-container">
+                <div class="graph-header">
+                    <div class="section-title">Interactive Graph</div>
+                    <div id="current-equation" style="font-family:'JetBrains Mono',monospace; color:var(--accent-gold)">
+                        2x + y = 4
+                    </div>
+                </div>
+                
+                <canvas id="graph" width="800" height="600"></canvas>
+                
+                <div class="explanation-panel" id="explanation">
+                    <h3>Understanding the General Form</h3>
+                    <p>The equation <span class="math-highlight">ax + by = c</span> represents every non-vertical straight line.</p>
+                    <p>Rearranging: <span class="math-highlight">y = (c - ax)/b = -a/b · x + c/b</span></p>
+                    <p>Comparing with <span class="math-highlight">y = mx + y₀</span>, we identify:</p>
+                    <p style="margin-left:1rem">• Gradient: <span class="math-highlight">m = -a/b</span></p>
+                    <p style="margin-left:1rem">• y-intercept: <span class="math-highlight">y₀ = c/b</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // State
+        let mode = 'explore';
+        let a = 2, b = 1, c = 4;
+        let p = 2, q = 3, m = -2;
+        
+        // Canvas setup
+        const canvas = document.getElementById('graph');
+        const ctx = canvas.getContext('2d');
+        
+        // Scale for high-DPI displays
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+        const W = rect.width;
+        const H = rect.height;
+        
+        // Graph settings
+        const xMin = -8, xMax = 8;
+        const yMin = -6, yMax = 6;
+        
+        function toCanvasX(x) {
+            return (x - xMin) / (xMax - xMin) * W;
+        }
+        
+        function toCanvasY(y) {
+            return H - (y - yMin) / (yMax - yMin) * H;
+        }
+        
+        function drawGrid() {
+            ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+            ctx.lineWidth = 1;
+            
+            // Vertical grid lines
+            for (let x = Math.ceil(xMin); x <= xMax; x++) {
+                ctx.beginPath();
+                ctx.moveTo(toCanvasX(x), 0);
+                ctx.lineTo(toCanvasX(x), H);
+                ctx.stroke();
+            }
+            
+            // Horizontal grid lines
+            for (let y = Math.ceil(yMin); y <= yMax; y++) {
+                ctx.beginPath();
+                ctx.moveTo(0, toCanvasY(y));
+                ctx.lineTo(W, toCanvasY(y));
+                ctx.stroke();
+            }
+            
+            // Axes
+            ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+            ctx.lineWidth = 2;
+            
+            // x-axis
+            ctx.beginPath();
+            ctx.moveTo(0, toCanvasY(0));
+            ctx.lineTo(W, toCanvasY(0));
+            ctx.stroke();
+            
+            // y-axis
+            ctx.beginPath();
+            ctx.moveTo(toCanvasX(0), 0);
+            ctx.lineTo(toCanvasX(0), H);
+            ctx.stroke();
+            
+            // Axis labels
+            ctx.fillStyle = 'rgba(255,255,255,0.4)';
+            ctx.font = '12px JetBrains Mono';
+            ctx.textAlign = 'center';
+            
+            for (let x = Math.ceil(xMin); x <= xMax; x++) {
+                if (x !== 0) {
+                    ctx.fillText(x.toString(), toCanvasX(x), toCanvasY(0) + 16);
+                }
+            }
+            
+            ctx.textAlign = 'right';
+            for (let y = Math.ceil(yMin); y <= yMax; y++) {
+                if (y !== 0) {
+                    ctx.fillText(y.toString(), toCanvasX(0) - 8, toCanvasY(y) + 4);
+                }
+            }
+        }
+        
+        function drawLine(aVal, bVal, cVal, color, lineWidth = 3, dashed = false) {
+            if (bVal === 0 && aVal === 0) return;
+            
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lineWidth;
+            
+            if (dashed) {
+                ctx.setLineDash([8, 6]);
+            } else {
+                ctx.setLineDash([]);
+            }
+            
+            ctx.beginPath();
+            
+            if (bVal === 0) {
+                // Vertical line: x = c/a
+                const xVal = cVal / aVal;
+                ctx.moveTo(toCanvasX(xVal), 0);
+                ctx.lineTo(toCanvasX(xVal), H);
+            } else {
+                // Non-vertical: y = (c - ax) / b
+                const y1 = (cVal - aVal * xMin) / bVal;
+                const y2 = (cVal - aVal * xMax) / bVal;
+                ctx.moveTo(toCanvasX(xMin), toCanvasY(y1));
+                ctx.lineTo(toCanvasX(xMax), toCanvasY(y2));
+            }
+            
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+        
+        function drawPoint(x, y, color, radius = 8, label = '') {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(toCanvasX(x), toCanvasY(y), radius, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Glow effect
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 15;
+            ctx.beginPath();
+            ctx.arc(toCanvasX(x), toCanvasY(y), radius - 2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            
+            if (label) {
+                ctx.fillStyle = color;
+                ctx.font = '14px JetBrains Mono';
+                ctx.textAlign = 'left';
+                ctx.fillText(label, toCanvasX(x) + 12, toCanvasY(y) - 12);
+            }
+        }
+        
+        function drawIntercepts(aVal, bVal, cVal) {
+            if (bVal !== 0) {
+                // y-intercept at (0, c/b)
+                const y0 = cVal / bVal;
+                if (y0 >= yMin && y0 <= yMax) {
+                    drawPoint(0, y0, '#4ecdc4', 6, `(0, ${formatNum(y0)})`);
+                }
+            }
+            
+            if (aVal !== 0) {
+                // x-intercept at (c/a, 0)
+                const x0 = cVal / aVal;
+                if (x0 >= xMin && x0 <= xMax) {
+                    drawPoint(x0, 0, '#ff6b6b', 6, `(${formatNum(x0)}, 0)`);
+                }
+            }
+        }
+        
+        function formatNum(n) {
+            if (Number.isInteger(n)) return n.toString();
+            return n.toFixed(2).replace(/\.?0+$/, '');
+        }
+        
+        function updateExploreMode() {
+            // Clear canvas
+            ctx.fillStyle = '#0d1117';
+            ctx.fillRect(0, 0, W, H);
+            
+            drawGrid();
+            
+            // Draw the line
+            if (b !== 0 || a !== 0) {
+                drawLine(a, b, c, '#e6b31e', 3);
+                drawIntercepts(a, b, c);
+            }
+            
+            // Update equation display
+            let eqStr = '';
+            if (a !== 0) eqStr += `${a === 1 ? '' : a === -1 ? '-' : a}x`;
+            if (b !== 0) {
+                if (b > 0 && a !== 0) eqStr += ' + ';
+                else if (b < 0) eqStr += ' - ';
+                eqStr += `${Math.abs(b) === 1 ? '' : Math.abs(b)}y`;
+            }
+            eqStr += ` = ${c}`;
+            document.getElementById('current-equation').textContent = eqStr;
+            
+            // Update derived values
+            if (b !== 0) {
+                const gradient = -a / b;
+                const yInt = c / b;
+                document.getElementById('derived-m').innerHTML = `m = -a/b = ${formatNum(gradient)}`;
+                document.getElementById('derived-y0').innerHTML = `y₀ = c/b = ${formatNum(yInt)}`;
+            } else {
+                document.getElementById('derived-m').innerHTML = `m = undefined (vertical)`;
+                document.getElementById('derived-y0').innerHTML = `y₀ = none (vertical)`;
+            }
+            
+            if (a !== 0) {
+                document.getElementById('derived-x0').innerHTML = `x₀ = c/a = ${formatNum(c/a)}`;
+            } else {
+                document.getElementById('derived-x0').innerHTML = `x₀ = none (horizontal)`;
+            }
+        }
+        
+        function updateConstructMode() {
+            // Clear canvas
+            ctx.fillStyle = '#0d1117';
+            ctx.fillRect(0, 0, W, H);
+            
+            drawGrid();
+            
+            // Solve simultaneous equations:
+            // Constraint 1: a = -b·m  (for gradient)
+            // Constraint 2: ap + bq = c  (line passes through point)
+            
+            // Choose b = 1 for simplicity (we can always scale)
+            const solB = 1;
+            const solA = -solB * m;  // From constraint 1
+            const solC = solA * p + solB * q;  // From constraint 2
+            
+            // Draw the resulting line
+            drawLine(solA, solB, solC, '#e6b31e', 3);
+            
+            // Draw the given point
+            drawPoint(p, q, '#ff4081', 10, `(${formatNum(p)}, ${formatNum(q)})`);
+            
+            // Draw intercepts
+            drawIntercepts(solA, solB, solC);
+            
+            // Update displays
+            document.getElementById('eq-gradient').innerHTML = 
+                `① a = -b·m → a = -b·(${formatNum(m)}) = ${formatNum(-m)}b`;
+            document.getElementById('eq-point').innerHTML = 
+                `② ap + bq = c → ${formatNum(solA)}·${formatNum(p)} + b·${formatNum(q)} = c`;
+            
+            document.getElementById('sol-a').textContent = formatNum(solA);
+            document.getElementById('sol-b').textContent = formatNum(solB);
+            document.getElementById('sol-c').textContent = formatNum(solC);
+            
+            // Format equation string
+            let eqStr = '';
+            if (solA !== 0) eqStr += `${solA === 1 ? '' : solA === -1 ? '-' : formatNum(solA)}x`;
+            if (solB !== 0) {
+                if (solB > 0 && solA !== 0) eqStr += ' + ';
+                else if (solB < 0) eqStr += ' - ';
+                eqStr += `${Math.abs(solB) === 1 ? '' : formatNum(Math.abs(solB))}y`;
+            }
+            eqStr += ` = ${formatNum(solC)}`;
+            
+            document.getElementById('final-eq').textContent = eqStr;
+            document.getElementById('current-equation').textContent = eqStr;
+            
+            // Update explanation
+            document.getElementById('explanation').innerHTML = `
+                <h3>Finding a Line: Two Constraints, Three Unknowns</h3>
+                <p>To find a line with gradient <span class="math-highlight">m = ${formatNum(m)}</span> through point <span class="math-highlight">(${formatNum(p)}, ${formatNum(q)})</span>:</p>
+                <p style="margin-top:0.75rem"><strong>Constraint 1 (Gradient):</strong> Since <span class="math-highlight">m = -a/b</span>, we need <span class="math-highlight">a = -bm</span></p>
+                <p><strong>Constraint 2 (Point):</strong> The point must satisfy <span class="math-highlight">ap + bq = c</span></p>
+                <p style="margin-top:0.75rem">With 3 unknowns (a, b, c) and 2 equations, we have freedom to choose one value. Setting <span class="math-highlight">b = 1</span> gives a unique solution.</p>
+                <p style="margin-top:0.5rem; color:var(--accent-cyan)">This is why the general form has "one degree of freedom" — scaling all coefficients by k gives the same line!</p>
+            `;
+        }
+        
+        function setMode(newMode) {
+            mode = newMode;
+            
+            document.getElementById('mode-explore').classList.toggle('active', mode === 'explore');
+            document.getElementById('mode-construct').classList.toggle('active', mode === 'construct');
+            
+            document.getElementById('explore-controls').style.display = mode === 'explore' ? 'block' : 'none';
+            document.getElementById('construct-controls').style.display = mode === 'construct' ? 'block' : 'none';
+            document.getElementById('derived-explore').style.display = mode === 'explore' ? 'block' : 'none';
+            document.getElementById('simult-section').style.display = mode === 'construct' ? 'block' : 'none';
+            
+            if (mode === 'explore') {
+                document.getElementById('explanation').innerHTML = `
+                    <h3>Understanding the General Form</h3>
+                    <p>The equation <span class="math-highlight">ax + by = c</span> represents every non-vertical straight line.</p>
+                    <p>Rearranging: <span class="math-highlight">y = (c - ax)/b = -a/b · x + c/b</span></p>
+                    <p>Comparing with <span class="math-highlight">y = mx + y₀</span>, we identify:</p>
+                    <p style="margin-left:1rem">• Gradient: <span class="math-highlight">m = -a/b</span></p>
+                    <p style="margin-left:1rem">• y-intercept: <span class="math-highlight">y₀ = c/b</span></p>
+                `;
+            }
+            
+            update();
+        }
+        
+        function update() {
+            if (mode === 'explore') {
+                updateExploreMode();
+            } else {
+                updateConstructMode();
+            }
+        }
+        
+        // Slider event listeners
+        document.getElementById('slider-a').addEventListener('input', (e) => {
+            a = parseFloat(e.target.value);
+            document.getElementById('val-a').textContent = formatNum(a);
+            update();
+        });
+        
+        document.getElementById('slider-b').addEventListener('input', (e) => {
+            b = parseFloat(e.target.value);
+            document.getElementById('val-b').textContent = formatNum(b);
+            update();
+        });
+        
+        document.getElementById('slider-c').addEventListener('input', (e) => {
+            c = parseFloat(e.target.value);
+            document.getElementById('val-c').textContent = formatNum(c);
+            update();
+        });
+        
+        document.getElementById('slider-p').addEventListener('input', (e) => {
+            p = parseFloat(e.target.value);
+            document.getElementById('val-p').textContent = formatNum(p);
+            update();
+        });
+        
+        document.getElementById('slider-q').addEventListener('input', (e) => {
+            q = parseFloat(e.target.value);
+            document.getElementById('val-q').textContent = formatNum(q);
+            update();
+        });
+        
+        document.getElementById('slider-m').addEventListener('input', (e) => {
+            m = parseFloat(e.target.value);
+            document.getElementById('val-m').textContent = formatNum(m);
+            update();
+        });
+        
+        // Initial render
+        update();
+        
+        // Handle resize
+        window.addEventListener('resize', () => {
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+            update();
+        });
+    </script>
+</body>
+</html>
